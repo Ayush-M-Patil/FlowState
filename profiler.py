@@ -1,7 +1,15 @@
 import polars as pl
+def profiler(file):
+    df = pl.read_csv(file, infer_schema_length = 10000)
+    total_rows = df.height
+    print(f'File : {file}')
+    print(f'Rows : {df.height} , Columns : {df.width}')
+    print()
 
-df = pl.read_csv("data/loans.csv", infer_schema_length = 10000)
+    for col in df.columns:
+        missing = df[col].null_count()
+        print(f'{col} ({df[col].dtype}) ===> Missing : {missing} ({(missing/df.height)*100}%)')
 
-print("Shape (rows , columns):" , df.shape)
-print(df.schema)
-print(df.null_count())
+
+if __name__ == "__main__":
+    profiler("data/loans.csv")
